@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>PATATES IQ TESTİ - POPUP YAĞMURU</title>
+    <style>
+        body { margin: 0; height: 100vh; overflow: hidden; font-family: 'Comic Sans MS', cursive; background: #f0f0f0; transition: background 0.3s; }
+        #game-container { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; }
+        #level-indicator { font-size: 30px; margin-top: 20px; color: red; font-weight: bold; user-select: none; }
+        #kacan-buton { 
+            position: absolute; padding: 15px 30px; font-size: 18px; cursor: pointer;
+            background: #4CAF50; color: white; border: none; border-radius: 10px;
+            transition: all 0.1s; z-index: 9999; left: 50%; top: 50%;
+        }
+        .popup { 
+            position: absolute; width: 220px; height: 110px; background: #ffff00; border: 3px solid black;
+            padding: 10px; font-size: 13px; z-index: 5000; animation: flash 0.5s infinite;
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.2);
+        }
+        @keyframes flash { 0% { background: #ffff00; } 50% { background: #ff0000; color: white; } 100% { background: #ffff00; } }
+        .sahte-buton { position: absolute; padding: 10px 20px; background: gray; pointer-events: none; opacity: 0.6; }
+        #final-ekran { display: none; text-align: center; background: white; height: 100vh; width: 100%; justify-content: center; flex-direction: column; align-items: center; }
+        .blink { animation: blinker 1s linear infinite; color: red; font-weight: bold; font-size: 24px; }
+        @keyframes blinker { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="level-indicator">Level: 1</div>
+    <button id="kacan-buton">BANA TIKLA</button>
+</div>
+
+<div id="final-ekran">
+    <h1 style="font-size: 80px;">🥔 1 + 1 = PATATES 🥔</h1>
+    <h3>IQ Skoru: Ölçülemedi (Çok Yüksek!)</h3>
+    <p class="blink" style="cursor:pointer;" onclick="location.reload()">TEKRAR OYNA VE ÇILDIR!</p>
+</div>
+
+<script>
+    let level = 1;
+    const btn = document.getElementById('kacan-buton');
+    const indicator = document.getElementById('level-indicator');
+    const final = document.getElementById('final-ekran');
+    const container = document.getElementById('game-container');
+
+    function rasteleKonum() {
+        const maxX = window.innerWidth - btn.clientWidth - 50;
+        const maxY = window.innerHeight - btn.clientHeight - 50;
+        btn.style.left = Math.max(10, Math.random() * maxX) + 'px';
+        btn.style.top = Math.max(100, Math.random() * maxY) + 'px';
+    }
+
+    // Başlangıç
+    rasteleKonum();
+
+    btn.addEventListener('mouseover', () => {
+        if (level === 5) return; // Level 5'te şaşırtmaca: Kaçmaz!
+
+        rasteleKonum();
+
+        // Level 2 ve sonrası renk değiştirme
+        if (level >= 2) {
+            document.body.style.backgroundColor = '#' + Math.floor(Math.random()*16777215).toString(16);
+        }
+
+        // Level 3 VE SONRASI POPUP YAĞMURU (%100 ÇALIŞIR)
+        if (level >= 3) {
+            createPopup();
+        }
+    });
+
+    btn.onclick = () => {
+        level++;
+        if (level > 10) { // 10. seviyede patatese ulaşır
+            bitir();
+        } else {
+            indicator.innerText = "Level: " + level;
+            zorlukAyarla();
+            // Bazı tarayıcılar alert'i engellediği için küçük bir popup bildirim yapalım
+            console.log("Seviye atladın: " + level);
+            rasteleKonum();
+        }
+    };
+
+    function zorlukAyarla() {
+        if (level === 4) {
+            for(let i=0; i<20; i++) {
+                let s = document.createElement('button');
+                s.className = 'sahte-buton';
+                s.innerText = "BANA TIKLA";
+                s.style.left = Math.random() * 90 + '%';
+                s.style.top = Math.random() * 90 + '%';
+                container.appendChild(s);
+            }
+        }
+        if (level >= 7) {
+            btn.style.transform = "scale(0.5)"; // Buton iyice küçülür
+            btn.innerText = "YAKALASANA?";
+        }
+    }
+
+    function createPopup() {
+        let p = document.createElement('div');
+        p.className = 'popup';
+        const mesajlar = [
+            "TEBRİKLER! iPhone 15 kazandınız!",
+            "Bedava Patates kazandınız!",
+            "Tıklama rekoru kırdınız!",
+            "BU BİR REKLAMDIR!",
+            "Sistem hatası: Çok zekisiniz!"
+        ];
+        let rastgeleMesaj = mesajlar[Math.floor(Math.random() * mesajlar.length)];
+        p.innerHTML = `<b>${rastgeleMesaj}</b><br><br><button onclick="this.parentElement.remove()" style="cursor:pointer">KAPAT</button>`;
+        p.style.left = Math.random() * 80 + '%';
+        p.style.top = Math.random() * 80 + '%';
+        container.appendChild(p);
+    }
+
+    function bitir() {
+        container.style.display = 'none';
+        final.style.display = 'flex';
+        document.body.style.background = "gold";
+    }
+</script>
+
+</body>
+</html>
